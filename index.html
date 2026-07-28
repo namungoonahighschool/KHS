@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kawaala High School - MIS Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Montserrat', sans-serif; }
+    .fade-in { animation: fadeIn 0.8s ease-in-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between relative overflow-x-hidden">
+
+  <div class="fixed inset-0 z-0 opacity-20 pointer-events-none">
+    <div id="slide1" class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000" style="background-image: url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=1200');"></div>
+    <div id="slide2" class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 opacity-0" style="background-image: url('https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1200');"></div>
+  </div>
+
+  <header class="relative z-10 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center space-x-4">
+      <img src="SCHOOL BADGE.PNG" alt="School Badge" class="h-14 w-14 object-contain drop-shadow" onerror="this.src='https://via.placeholder.com/60?text=KHS+Badge'">
+      <div>
+        <h1 class="text-xl font-extrabold tracking-wider text-amber-400">KAWAALA HIGH SCHOOL</h1>
+        <p class="text-xs text-slate-300 italic font-medium">"Strive to Excel"</p>
+      </div>
+    </div>
+    <div class="hidden md:block text-right text-xs text-slate-400">
+      <p>P.O. Box 1234, Kampala, Uganda</p>
+      <p class="text-amber-400 font-semibold">MIS v4.0 (2026 Edition)</p>
+    </div>
+  </header>
+
+  <div class="relative z-10 bg-amber-500 text-slate-950 font-semibold text-xs py-1.5 px-4 overflow-hidden shadow-inner">
+    <div class="whitespace-nowrap animate-marquee flex items-center space-x-8">
+      <span>📢 Welcome to Kawaala High School MIS Portal</span>
+      <span>•</span>
+      <span>🚨 Admissions for Term 1 2026 are officially open (O-Level & A-Level)</span>
+      <span>•</span>
+      <span>📝 Mid-Term Examinations begin next week</span>
+      <span>•</span>
+      <span>🏆 Sports Day Finals scheduled for Friday</span>
+    </div>
+  </div>
+
+  <main class="relative z-10 flex-1 flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-slate-900/90 backdrop-blur-lg rounded-2xl shadow-2xl p-8 border border-slate-800 fade-in">
+      
+      <div class="text-center mb-6">
+        <img src="SCHOOL BADGE.PNG" alt="Badge" class="h-16 w-16 mx-auto mb-2 object-contain" onerror="this.style.display='none'">
+        <h2 class="text-2xl font-bold text-white">Portal Access</h2>
+        <p class="text-xs text-slate-400 mt-1">Select your administrative or academic role</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs uppercase font-bold text-amber-400 mb-1.5">User Identity Role</label>
+          <select id="loginRole" class="w-full bg-slate-800 text-white rounded-lg p-3 text-sm border border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <option value="ADMIN">System Administrator</option>
+            <option value="TEACHER">Teacher / Academic Staff</option>
+            <option value="PARENT">Parent (Via Student ID)</option>
+            <option value="STUDENT">Student (Via Student ID)</option>
+          </select>
+        </div>
+
+        <div>
+          <label id="inputLabel" class="block text-xs uppercase font-bold text-amber-400 mb-1.5">Admin Email ID</label>
+          <input id="loginInput" type="text" placeholder="admin@khs.com" class="w-full bg-slate-800 text-white rounded-lg p-3 text-sm border border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400" required />
+          <p id="bypassNote" class="text-xs text-emerald-400 mt-1">Bypass Active: <b>admin@khs.com</b> (No Password Needed)</p>
+        </div>
+
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-lg transition-all shadow-lg shadow-amber-500/20">
+          Enter Dashboard &rarr;
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="relative z-10 bg-slate-900 border-t border-slate-800 px-6 py-4 flex flex-col md:flex-row items-center justify-between text-xs text-slate-400">
+    <div class="flex items-center space-x-3 mb-2 md:mb-0">
+      <img src="SCHOOL BADGE.PNG" alt="Badge" class="h-6 w-6 object-contain" onerror="this.style.display='none'">
+      <span>&copy; 2026 Kawaala High School. All Rights Reserved.</span>
+    </div>
+    <div class="flex space-x-4">
+      <a href="#" class="hover:text-amber-400">Privacy Policy</a>
+      <a href="#" class="hover:text-amber-400">Support Center</a>
+      <a href="#" class="hover:text-amber-400">UNEB Portal Integration</a>
+    </div>
+  </footer>
+
+  <script>
+    // Supabase Configuration
+    const SUPABASE_URL = "https://lhjcgoiikqrpnjxaisdt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_YwKjj9y27PmYc7yrV4jtrA_N5AwqzwI";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Background Slideshow Effect
+    let currentSlide = 1;
+    setInterval(() => {
+      document.getElementById('slide1').classList.toggle('opacity-0');
+      document.getElementById('slide2').classList.toggle('opacity-0');
+    }, 5000);
+
+    // Dynamic Login Inputs
+    const roleSelect = document.getElementById('loginRole');
+    const inputLabel = document.getElementById('inputLabel');
+    const loginInput = document.getElementById('loginInput');
+    const bypassNote = document.getElementById('bypassNote');
+
+    roleSelect.addEventListener('change', (e) => {
+      const role = e.target.value;
+      if (role === 'ADMIN') {
+        inputLabel.textContent = 'Admin Email ID';
+        loginInput.placeholder = 'admin@khs.com';
+        bypassNote.style.display = 'block';
+      } else if (role === 'TEACHER') {
+        inputLabel.textContent = 'Teacher Email Address';
+        loginInput.placeholder = 'teacher@khs.com';
+        bypassNote.style.display = 'none';
+      } else {
+        inputLabel.textContent = 'Student ID Number';
+        loginInput.placeholder = 'KHS/2026/001';
+        bypassNote.style.display = 'none';
+      }
+    });
+
+    // Handle Authentication Logic
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const role = roleSelect.value;
+      const value = loginInput.value.trim();
+
+      if (role === 'ADMIN' && value === 'admin@khs.com') {
+        localStorage.setItem('currentUser', JSON.stringify({ name: 'Super Administrator', role: 'SUPER_ADMIN', email: 'admin@khs.com' }));
+        window.location.href = 'dashboard.html';
+        return;
+      }
+
+      if (role === 'TEACHER') {
+        const { data } = await supabaseClient.from('profiles').select('*').eq('email', value).eq('role', 'TEACHER').single();
+        if (data) {
+          localStorage.setItem('currentUser', JSON.stringify(data));
+          window.location.href = 'teacher-portal.html';
+        } else {
+          alert('Teacher account email not registered by Super Admin!');
+        }
+        return;
+      }
+
+      if (role === 'PARENT' || role === 'STUDENT') {
+        const { data } = await supabaseClient.from('students').select('*').eq('admission_no', value).single();
+        if (data) {
+          localStorage.setItem('currentUser', JSON.stringify({ ...data, role }));
+          window.location.href = 'student-portal.html';
+        } else {
+          alert('Invalid Admission/Student ID! Example format: KHS/2026/001');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

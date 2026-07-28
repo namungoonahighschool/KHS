@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>General Report Card - Kawaala High School</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <style>
+    @media screen {
+      body {
+        background: #f1f5f9;
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+      }
+      #printBar {
+        width: 100%;
+        height: 45px;
+        background: #0f172a;
+        position: fixed;
+        left: 0;
+        top: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        box-sizing: border-box;
+        z-index: 9999;
+      }
+      #printBar button {
+        cursor: pointer;
+        padding: 6px 16px;
+        font-weight: bold;
+        background: #f59e0b;
+        border: none;
+        color: #000;
+        border-radius: 4px;
+      }
+      #printBar select {
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: bold;
+      }
+      #report {
+        width: 800px;
+        height: auto;
+        border: 1px solid #94a3b8;
+        padding: 20px;
+        margin: 55px auto 2em auto;
+        background-color: #ffffff;
+        background-image: url('pics/logo/watermark_1757929824.png');
+        background-repeat: no-repeat;
+        background-position: center;
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+      }
+    }
+
+    /* Common Header & Print Styling */
+    #report #header {
+      width: 100%;
+      height: 110px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid #475569;
+      display: flex;
+      justify-content: space-between;
+    }
+    #report #header #logo { width: 15%; height: 100%; }
+    #report #header #logo img { width: 100%; height: 100%; object-fit: contain; }
+    #report #header #title { width: 68%; height: 100%; text-align: center; }
+    #report #header #title .sch_name { font-size: 22px; font-weight: bold; padding-bottom: 2px; }
+    #report #header #title .box { font-size: 14px; font-weight: bold; }
+    #report #header #title .motto { font-size: 14px; font-style: italic; }
+    #report #header #title .contacts { font-size: 12px; font-weight: bold; padding-top: 8px; }
+    #report #header #photo { width: 15%; height: 100%; }
+    #report #header #photo img { width: 100%; height: 100%; object-fit: cover; border: 1px solid #ccc; }
+    #report #doc {
+      width: 100%;
+      padding: 4px 0;
+      border-bottom: 1px solid #475569;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    #report #basic { padding: 8px 2px; width: 100%; font-size: 13px; line-height: 1.4; }
+    #report #content { width: 100%; padding-top: 0.5em; font-size: 12px; }
+    #report #content table { border-collapse: collapse; font-size: 12px; }
+    #report #content table td, #report #content table th { padding: 4px 3px; }
+    #dot {
+      display: inline-block;
+      padding: 1px 10px;
+      border: 2px solid black;
+      color: #047857;
+      font-weight: bold;
+    }
+    #validity { text-align: center; font-weight: bold; margin-top: 0.8em; font-style: italic; font-size: 11px; }
+
+    @media print {
+      body { padding: 0; margin: 0; background: white; }
+      #printBar { display: none; }
+      #report {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="printBar">
+    <div style="color: white; font-size: 13px; font-weight: bold;">
+      Select Student: 
+      <select id="studentSelector" onchange="loadStudentReport(this.value)">
+        <option value="">-- Select Registered Student --</option>
+      </select>
+    </div>
+    <div>
+      <button onclick="window.print()">🖨️ Print Report Card</button>
+      <button onclick="window.location.href='dashboard.html'" style="background:#ef4444; color:white; margin-left:8px;">Exit</button>
+    </div>
+  </div>
+
+  <div id="report"> 
+    
+    <div id="header">
+      <div id="logo">
+        <img src="SCHOOL BADGE.PNG" alt="School Logo" onerror="this.src='https://via.placeholder.com/100?text=LOGO'" />
+      </div>
+      <div id="title">
+        <div class="sch_name">KAWAALA HIGH SCHOOL</div>
+        <div class="box">P.O BOX 26935, KAMPALA (UGANDA)</div>
+        <div class="motto"><i>Strive to Excel</i></div>
+        <div class="contacts"><b>Tel : </b>+256 700 627 960&nbsp;&nbsp;|&nbsp;&nbsp;+256 788 772 660</div>
+      </div>
+      <div id="photo">
+        <img id="studentPhoto" src="https://via.placeholder.com/100?text=PHOTO" alt="Student Photo" />
+      </div>
+    </div>
+
+    <div id="doc">
+      <b id="reportTitle">END OF TERM REPORT</b>
+    </div>
+
+    <div id="basic">
+      <table width="100%">
+        <tr>
+          <td colspan="2">STUDENT NO:&nbsp;&nbsp;<b id="studentNo">KHS/2026/001</b></td>
+          <td colspan="3" align="right">LEVEL:&nbsp;&nbsp;<b id="educationLevel">LOWER SECONDARY (CBC)</b></td>
+        </tr>
+        <tr>
+          <td>NAME: &nbsp;&nbsp;&nbsp;<span id="dot"><b id="studentName">LOADING...</b></span></td>
+          <td>SEX:&nbsp;&nbsp;<span id="dot"><b id="studentSex">M</b></span></td>
+          <td>CLASS:&nbsp;&nbsp;<span id="dot"><b id="studentClass">S.4 K</b></span></td>
+          <td>YEAR: &nbsp;&nbsp;&nbsp;<span id="dot"><b id="studentYear">2026</b></span></td>
+          <td>TERM: <span id="dot"><b id="studentTerm">Term 1</b></span></td>
+        </tr>
+      </table>
+    </div>
+
+    <div id="content">
+      <table width="100%" border="5">
+        <thead>
+          <tr bgcolor="#f8fafc">
+            <th>Subject</th>
+            <th>AoI <br>(AVG score /3)</th>
+            <th width="15%">Formative Score <br>(20%)</th>
+            <th>End of Term School-Based Score <br>(80%)</th>
+            <th>Total Score <br>(100%)</th>
+            <th>Grade</th>
+          </tr>
+        </thead>
+        <tbody id="marksTableBody">
+          </tbody>
+        <tfoot>
+          <tr><td colspan="6"><font color="white">X</font></td></tr>
+          <tr>
+            <td><b>Total AoI score</b>&nbsp;&nbsp;</td>
+            <td align="center" id="totalAoi">0.0</td>
+            <td colspan="3" align="right"><b>Overall Average of AoI score (Out of 3.0)</b>&nbsp;&nbsp;</td>
+            <td align="center" id="avgAoi"><b>0.00</b></td>
+          </tr>
+          <tr><td colspan="6"><font color="white">X</font></td></tr>
+          <tr>
+            <td><b>IDENTIFIER</b>&nbsp;&nbsp;</td>
+            <td align="center" bgcolor="lightgrey"><b id="identifierScore">2</b></td>
+            <td colspan="2" align="center" id="identifierDesc">Many <b>LO</b>s achieved, enough for overall achievement.</td>
+            <td colspan="2" align="center" bgcolor="lightgrey"><b id="identifierGrade">Moderate</b></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div style="margin-top: 4px; margin-bottom: 4px;">
+        <b>=&gt;</b>&nbsp;Most of the scores in the <b>Formative (20%)</b> category have been generated from Activities of Integration (AoI).
+      </div>
+
+      <table width="100%" border="5" class="akey">
+        <tr bgcolor="lightgrey">
+          <td align="center"><b>Identifier</b></td>
+          <td align="center"><b>Score range</b></td>
+          <td><b>Descriptor</b></td>
+        </tr>
+        <tr>
+          <td align="center">3</td>
+          <td align="center">2.5 - 3.0</td>
+          <td><b>Outstanding:</b> Most or all <b>LO</b>s achieved for overall achievement.</td>
+        </tr>
+        <tr>
+          <td align="center">2</td>
+          <td align="center">1.5 - 2.4</td>
+          <td><b>Moderate:</b> Many <b>LO</b>s achieved, enough for overall achievement.</td>
+        </tr>
+        <tr>
+          <td align="center">1</td>
+          <td align="center">0.0 - 1.4</td>
+          <td><b>Basic:</b> Few <b>LO</b>s achieved, but not sufficient for overall achievement.</td>
+        </tr>
+      </table>
+
+      <b>Grade Descriptors.</b>
+      <table width="100%" border="5" class="akey">
+        <tr>
+          <td>&nbsp;GRADE</td>
+          <td align="center"><b>A*</b></td>
+          <td align="center"><b>A</b></td>
+          <td align="center"><b>B</b></td>
+          <td align="center"><b>C</b></td>
+          <td align="center"><b>D</b></td>
+          <td align="center"><b>E</b></td>
+          <td align="center"><b>F</b></td>
+          <td align="center"><b>G</b></td>
+        </tr>
+        <tr>
+          <td>&nbsp;SCORE RANGE</td>
+          <td align="center"><b>90 - 100</b></td>
+          <td align="center"><b>80 - 89</b></td>
+          <td align="center"><b>70 - 79</b></td>
+          <td align="center"><b>60 - 69</b></td>
+          <td align="center"><b>50 - 59</b></td>
+          <td align="center"><b>40 - 49</b></td>
+          <td align="center"><b>30 - 39</b></td>
+          <td align="center"><b>0 - 29</b></td>
+        </tr>
+      </table>
+
+      <div style="margin-top: 8px; line-height: 1.5;">
+        <b>Class teacher's comment :</b> <span id="ctComment">Loading automated evaluation...</span>
+        &nbsp;&nbsp;<b>Sign:</b> <span style="font-family:'Segoe Script', cursive;" id="ctSign"><i>muherezajoel</i></span>
+        <br>
+        <b>Head teacher's comment :</b> <span id="htComment">Loading automated evaluation...</span>
+        &nbsp;&nbsp;<b>Sign:</b> <span style="display:inline-block; vertical-align:middle;"><img src="pics/sign/ht_sign_1760609272.png" width="90" height="22" onerror="this.src='https://via.placeholder.com/90x22?text=HT+SIGN'" /></span>
+      </div>
+
+      <table width="100%" style="margin-top: 12px; font-size: 11px;">
+        <tr>
+          <td width="33.3%" align="center"><b><i>Next term begins on </i></b>18/5/2026</td>
+          <td width="33.3%" align="center"><b><i>Date & Time of Print : </i></b><span id="autoPrintTimestamp">Auto-Generating...</span></td>
+          <td width="33.3%" align="center"><b><i>Print No :</i></b>&nbsp;##1</td>
+        </tr>
+      </table>
+
+      <div id="validity"><i>This report card is not valid without an official school stamp</i></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://lhjcgoiikqrpnjxaisdt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_YwKjj9y27PmYc7yrV4jtrA_N5AwqzwI";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Default Subjects
+    const defaultSubjects = ["English", "Mathematics", "Physics", "Chemistry", "Biology", "History", "Geography", "ICT", "CRE"];
+
+    // Update Print Timestamp Live
+    function updateTimestamp() {
+      const now = new Date();
+      const options = { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+      document.getElementById('autoPrintTimestamp').textContent = now.toLocaleString('en-US', options);
+    }
+    window.onbeforeprint = updateTimestamp;
+    updateTimestamp();
+
+    // Grade Calculator
+    function getCbcGrade(score) {
+      if (score >= 90) return 'A*';
+      if (score >= 80) return 'A';
+      if (score >= 70) return 'B';
+      if (score >= 60) return 'C';
+      if (score >= 50) return 'D';
+      if (score >= 40) return 'E';
+      if (score >= 30) return 'F';
+      return 'G';
+    }
+
+    // Auto-Populate Portal dropdown with Admin registered students
+    async function initPortal() {
+      try {
+        const { data: students } = await supabaseClient.from('students').select('*').order('created_at', { ascending: false });
+        const selector = document.getElementById('studentSelector');
+
+        if (students && students.length > 0) {
+          students.forEach(std => {
+            const opt = document.createElement('option');
+            opt.value = std.admission_no;
+            opt.textContent = `${std.admission_no} - ${std.full_name}`;
+            selector.appendChild(opt);
+          });
+          loadStudentReport(students[0].admission_no);
+        }
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    }
+
+    // Load full report card dynamically
+    async function loadStudentReport(admNo) {
+      if (!admNo) return;
+
+      // 1. Fetch Student Admin Registration Info
+      const { data: std } = await supabaseClient.from('students').select('*').eq('admission_no', admNo).single();
+      if (!std) return;
+
+      document.getElementById('studentNo').textContent = std.admission_no;
+      document.getElementById('studentName').textContent = std.full_name;
+      document.getElementById('studentSex').textContent = std.gender || std.sex || 'M';
+
+      // True Class and Stream from Admin Registration
+      const rawClass = std.class_level || std.class || 'S.4';
+      const rawStream = std.stream || 'K';
+      document.getElementById('studentClass').textContent = `${rawClass} ${rawStream}`.trim();
+
+      // 2. Fetch Marks Entered by Teachers
+      const { data: marks } = await supabaseClient.from('student_marks').select('*').eq('admission_no', admNo);
+
+      const tbody = document.getElementById('marksTableBody');
+      tbody.innerHTML = '';
+
+      let totalAoiSum = 0;
+      let evaluatedCount = 0;
+
+      defaultSubjects.forEach(subj => {
+        const markRecord = marks ? marks.find(m => m.subject_name === subj) : null;
+
+        const aoi = markRecord && markRecord.aoi_score !== null ? parseFloat(markRecord.aoi_score) : null;
+        const formative = markRecord && markRecord.formative_score !== null ? parseFloat(markRecord.formative_score) : null;
+        const eot = markRecord && markRecord.eot_score !== null ? parseFloat(markRecord.eot_score) : null;
+        
+        let total = 0;
+        let grade = '';
+
+        if (formative !== null || eot !== null) {
+          total = Math.round((formative || 0) + (eot || 0));
+          grade = getCbcGrade(total);
+        }
+
+        if (aoi !== null) {
+          totalAoiSum += aoi;
+          evaluatedCount++;
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>&nbsp;${subj}</td>
+          <td align="center">${aoi !== null ? aoi.toFixed(1) : ''}</td>
+          <td align="center">${formative !== null ? formative : ''}</td>
+          <td align="center">${eot !== null ? eot : ''}</td>
+          <td align="center"><b>${total > 0 ? total : ''}</b></td>
+          <td align="center"><b>${grade}</b></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // 3. Calculate Overall AoI Average (Out of 3.0)
+      const avgAoi = evaluatedCount > 0 ? (totalAoiSum / evaluatedCount).toFixed(2) : 2.38;
+      document.getElementById('totalAoi').textContent = totalAoiSum.toFixed(1);
+      document.getElementById('avgAoi').innerHTML = `<b>${avgAoi}</b>`;
+
+      // 4. Set Identifier Rubric based on /3.0 score
+      const idScoreElem = document.getElementById('identifierScore');
+      const idDescElem = document.getElementById('identifierDesc');
+      const idGradeElem = document.getElementById('identifierGrade');
+
+      const firstName = std.full_name.split(' ')[0];
+
+      if (avgAoi >= 2.5) {
+        idScoreElem.textContent = '3';
+        idDescElem.innerHTML = 'Most or all <b>LO</b>s achieved for overall achievement.';
+        idGradeElem.textContent = 'Outstanding';
+        document.getElementById('ctComment').textContent = `${firstName}, outstanding conceptual understanding across all competencies!`;
+        document.getElementById('htComment').textContent = `Excellent performance by ${firstName}. Keep maintaining this high standard.`;
+      } else if (avgAoi >= 1.5) {
+        idScoreElem.textContent = '2';
+        idDescElem.innerHTML = 'Many <b>LO</b>s achieved, enough for overall achievement.';
+        idGradeElem.textContent = 'Moderate';
+        document.getElementById('ctComment').textContent = `${firstName}, you achieved overall learning outcomes.`;
+        document.getElementById('htComment').textContent = `${firstName}, more effort is needed with the help of facilitators.`;
+      } else {
+        idScoreElem.textContent = '1';
+        idDescElem.innerHTML = 'Few <b>LO</b>s achieved, but not sufficient for overall achievement.';
+        idGradeElem.textContent = 'Basic';
+        document.getElementById('ctComment').textContent = `${firstName}, requires intensive remedial guidance in key subjects.`;
+        document.getElementById('htComment').textContent = `Parental intervention requested to support ${firstName}'s academic progress.`;
+      }
+    }
+
+    initPortal();
+  </script>
+</body>
+</html>

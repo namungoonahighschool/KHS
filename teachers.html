@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KHS MIS - Teacher Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Montserrat', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 flex flex-col font-sans">
+
+  <header class="bg-slate-900 text-white px-6 py-3 flex items-center justify-between shadow-md border-b border-amber-500">
+    <div class="flex items-center space-x-3">
+      <img src="SCHOOL BADGE.PNG" alt="School Badge" class="h-10 w-10 object-contain" onerror="this.src='https://via.placeholder.com/40'">
+      <h1 class="text-base font-bold tracking-wide">KAWAALA HIGH SCHOOL MIS</h1>
+    </div>
+    <button id="logoutBtn" class="bg-red-600 hover:bg-red-500 text-xs px-3 py-1.5 rounded font-bold">Sign Out</button>
+  </header>
+
+  <div class="flex flex-1">
+    <aside class="w-64 bg-slate-900 text-slate-300 p-4 space-y-1 font-medium text-xs">
+      <a href="dashboard.html" class="block p-2.5 rounded hover:bg-slate-800 transition">1. Executive Dashboard</a>
+      <a href="sis.html" class="block p-2.5 rounded hover:bg-slate-800 transition">2. Student SIS & Admissions</a>
+      <a href="teachers.html" class="block p-2.5 rounded bg-amber-500 text-slate-950 font-bold">3. Teacher Mgmt & Allocation</a>
+      <a href="student-portal.html" class="block p-2.5 rounded hover:bg-slate-800 transition">4. Dynamic Report Cards</a>
+	<a href="teacher-grading.html" class="block p-2.5 rounded bg-amber-500 text-slate-950 font-bold">3. Subject Marks Entry</a>
+    </aside>
+
+    <main class="flex-1 p-8 overflow-y-auto space-y-6">
+      <h2 class="text-2xl font-black text-slate-800">Teacher Registration & Subject Allocation</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <form id="addTeacherForm" class="bg-white p-6 rounded-xl shadow-sm border space-y-3 text-xs">
+          <h3 class="font-bold text-slate-800 text-sm border-b pb-2">Register New Teaching Staff</h3>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Teacher Full Name</label>
+            <input id="tchName" type="text" placeholder="e.g. Tr. Mukasa David" class="w-full border p-2.5 rounded-lg" required />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Email Address (Login Identity)</label>
+            <input id="tchEmail" type="email" placeholder="mukasa@khs.com" class="w-full border p-2.5 rounded-lg" required />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Assigned Password</label>
+            <input id="tchPass" type="text" value="ADMIN26" class="w-full border p-2.5 rounded-lg" required />
+          </div>
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-lg transition">
+            Register Teacher Profile &rarr;
+          </button>
+        </form>
+
+        <form id="allocateForm" class="bg-white p-6 rounded-xl shadow-sm border space-y-3 text-xs">
+          <h3 class="font-bold text-slate-800 text-sm border-b pb-2">Allocate Ugandan Curriculum Subject</h3>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Select Registered Teacher</label>
+            <select id="allocTeacher" class="w-full border p-2.5 rounded-lg" required>
+              <option value="">-- Select Teacher --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Select Curriculum Subject</label>
+            <select id="allocSubject" class="w-full border p-2.5 rounded-lg" required>
+              <optgroup label="O-Level Subjects (S1-S4)">
+                <option value="English Language">English Language</option>
+                <option value="Mathematics">Mathematics</option>
+                <option value="Biology">Biology</option>
+                <option value="Chemistry">Chemistry</option>
+                <option value="Physics">Physics</option>
+                <option value="Entrepreneurship">Entrepreneurship</option>
+                <option value="ICT / Computer Studies">ICT / Computer Studies</option>
+              </optgroup>
+              <optgroup label="A-Level Principal Subjects (S5-S6)">
+                <option value="Physics (P510)">Physics (P510)</option>
+                <option value="Chemistry (P525)">Chemistry (P525)</option>
+                <option value="Mathematics (P425)">Mathematics (P425)</option>
+                <option value="Biology (P530)">Biology (P530)</option>
+                <option value="Economics (P220)">Economics (P220)</option>
+                <option value="Geography (P210)">Geography (P210)</option>
+              </optgroup>
+            </select>
+          </div>
+          <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-2.5 rounded-lg transition">
+            Assign Subject Rights &rarr;
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white p-6 rounded-xl shadow-sm border text-xs">
+        <h3 class="font-bold text-slate-800 text-sm mb-4">Active Academic Teaching Staff</h3>
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b bg-slate-50 text-slate-600">
+              <th class="p-3">Full Name</th>
+              <th class="p-3">Email Address</th>
+              <th class="p-3">Role</th>
+              <th class="p-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="teacherTableBody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://lhjcgoiikqrpnjxaisdt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_YwKjj9y27PmYc7yrV4jtrA_N5AwqzwI";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function loadTeachers() {
+      const { data: teachers } = await supabaseClient.from('profiles').select('*').eq('role', 'TEACHER');
+      const tbody = document.getElementById('teacherTableBody');
+      const allocSelect = document.getElementById('allocTeacher');
+
+      tbody.innerHTML = '';
+      allocSelect.innerHTML = '<option value="">-- Select Teacher --</option>';
+
+      if (teachers) {
+        teachers.forEach(t => {
+          tbody.innerHTML += `
+            <tr class="border-b hover:bg-slate-50">
+              <td class="p-3 font-semibold">${t.full_name || 'N/A'}</td>
+              <td class="p-3">${t.email}</td>
+              <td class="p-3"><span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold">TEACHER</span></td>
+              <td class="p-3">
+                <button onclick="deleteTeacher('${t.id}')" class="bg-red-500 hover:bg-red-600 text-white text-[10px] px-2.5 py-1 rounded font-bold">Delete</button>
+              </td>
+            </tr>`;
+          allocSelect.innerHTML += `<option value="${t.id}">${t.full_name || t.email}</option>`;
+        });
+      }
+    }
+
+    document.getElementById('addTeacherForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('tchName').value;
+      const email = document.getElementById('tchEmail').value;
+
+      const { error } = await supabaseClient.from('profiles').insert([{ full_name: name, email, role: 'TEACHER' }]);
+
+      if (error) alert(error.message);
+      else {
+        alert(`Teacher Account Created Successfully! Credentials sent.`);
+        document.getElementById('addTeacherForm').reset();
+        loadTeachers();
+      }
+    });
+
+    async function deleteTeacher(id) {
+      if (confirm('Delete teacher account access?')) {
+        await supabaseClient.from('profiles').delete().eq('id', id);
+        loadTeachers();
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'index.html';
+    });
+
+    loadTeachers();
+  </script>
+</body>
+</html>

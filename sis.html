@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KHS MIS - Student SIS & Admissions</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Montserrat', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 flex flex-col font-sans">
+
+  <header class="bg-slate-900 text-white px-6 py-3 flex items-center justify-between shadow-md border-b border-amber-500">
+    <div class="flex items-center space-x-3">
+      <img src="SCHOOL BADGE.PNG" alt="School Badge" class="h-10 w-10 object-contain" onerror="this.src='https://via.placeholder.com/40'">
+      <h1 class="text-base font-bold tracking-wide">KAWAALA HIGH SCHOOL MIS</h1>
+    </div>
+    <button id="logoutBtn" class="bg-red-600 hover:bg-red-500 text-xs px-3 py-1.5 rounded font-bold">Sign Out</button>
+  </header>
+
+  <div class="flex flex-1">
+    <aside class="w-64 bg-slate-900 text-slate-300 p-4 space-y-1 font-medium text-xs">
+      <a href="dashboard.html" class="block p-2.5 rounded hover:bg-slate-800 transition">1. Executive Dashboard</a>
+      <a href="sis.html" class="block p-2.5 rounded bg-amber-500 text-slate-950 font-bold">2. Student SIS & Admissions</a>
+      <a href="teachers.html" class="block p-2.5 rounded hover:bg-slate-800 transition">3. Teacher Mgmt & Allocation</a>
+      <a href="student-portal.html" class="block p-2.5 rounded hover:bg-slate-800 transition">4. Dynamic Report Cards</a>
+	<a href="teacher-grading.html" class="block p-2.5 rounded bg-amber-500 text-slate-950 font-bold">3. Subject Marks Entry</a>
+    </aside>
+
+    <main class="flex-1 p-8 overflow-y-auto space-y-6">
+      <h2 class="text-2xl font-black text-slate-800">Student Admission & SIS Directory</h2>
+
+      <form id="admitForm" class="bg-white p-6 rounded-xl shadow-sm border space-y-4">
+        <h3 class="font-bold text-slate-800 text-sm border-b pb-2">Direct Student Admission Form (Auto ID Assignment)</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Full Student Name</label>
+            <input id="stdName" type="text" placeholder="e.g. Mugisha Alex" class="w-full border p-2.5 rounded-lg" required />
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Academic Level</label>
+            <select id="stdLevel" class="w-full border p-2.5 rounded-lg">
+              <option value="O-Level">O-Level (Senior 1 - Senior 4)</option>
+              <option value="A-Level">A-Level (Senior 5 - Senior 6)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Class Designation</label>
+            <select id="stdClass" class="w-full border p-2.5 rounded-lg">
+              <option value="Senior 1">Senior 1</option>
+              <option value="Senior 2">Senior 2</option>
+              <option value="Senior 3">Senior 3</option>
+              <option value="Senior 4">Senior 4</option>
+              <option value="Senior 5">Senior 5</option>
+              <option value="Senior 6">Senior 6</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Combination / Subjects Stream</label>
+            <input id="stdStream" type="text" placeholder="e.g. Stream A / PCM / HEG" class="w-full border p-2.5 rounded-lg" required />
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Parent Contact Number</label>
+            <input id="parentPhone" type="text" placeholder="+256 700 000000" class="w-full border p-2.5 rounded-lg" required />
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">UNEB Index Number (Optional)</label>
+            <input id="unebNo" type="text" placeholder="U0000/000" class="w-full border p-2.5 rounded-lg" />
+          </div>
+        </div>
+
+        <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-6 py-2.5 rounded-lg text-xs transition">
+          Admit Student & Generate ID &rarr;
+        </button>
+      </form>
+
+      <div class="bg-white p-6 rounded-xl shadow-sm border">
+        <h3 class="font-bold text-slate-800 text-sm mb-4">Admitted Students Directory</h3>
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b bg-slate-50 text-slate-600">
+              <th class="p-3">Generated Admission ID</th>
+              <th class="p-3">Full Name</th>
+              <th class="p-3">Level</th>
+              <th class="p-3">Class</th>
+              <th class="p-3">Stream / Comb</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+  const SUPABASE_URL = "https://lhjcgoiikqrpnjxaisdt.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_YwKjj9y27PmYc7yrV4jtrA_N5AwqzwI";
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  async function initPortal() {
+    try {
+      const { data: students, error } = await supabaseClient
+        .from('students')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      const selector = document.getElementById('studentSelector');
+      selector.innerHTML = '<option value="">-- Select Registered Student --</option>';
+
+      if (students && students.length > 0) {
+        students.forEach(std => {
+          const opt = document.createElement('option');
+          opt.value = std.admission_no;
+          opt.textContent = `${std.admission_no} - ${std.full_name}`;
+          selector.appendChild(opt);
+        });
+
+        // Auto-load the first student in database
+        fetchStudentReport(students[0].admission_no);
+      }
+    } catch (err) {
+      console.error('Error loading students:', err);
+    }
+  }
+
+  async function fetchStudentReport(admNo) {
+    if (!admNo) return;
+
+    const { data: std, error } = await supabaseClient
+      .from('students')
+      .select('*')
+      .eq('admission_no', admNo)
+      .single();
+
+    if (error || !std) {
+      console.error('Student query error:', error);
+      return;
+    }
+
+    // Console log std record to inspect exact field keys in your browser inspect tool
+    console.log("Loaded Student Record:", std);
+
+    // 1. Basic Info
+    document.getElementById('studentNo').textContent = std.admission_no || 'N/A';
+    document.getElementById('studentName').textContent = std.full_name || std.name || 'N/A';
+    document.getElementById('studentSex').textContent = std.gender || std.sex || 'M';
+
+    // 2. Class Detection (Checks all common database column names)
+    const rawClass = std.class_level || std.class || std.student_class || std.grade || '';
+    
+    // 3. Stream Detection
+    const rawStream = std.stream || std.student_stream || std.section || '';
+
+    // 4. Combine Class & Stream
+    if (rawClass && rawStream) {
+      document.getElementById('studentClass').textContent = `${rawClass} ${rawStream}`;
+    } else if (rawClass) {
+      document.getElementById('studentClass').textContent = rawClass;
+    } else {
+      document.getElementById('studentClass').textContent = 'S.4 K'; // Fallback display
+    }
+
+    // Optional Year / Term
+    if (std.year) document.getElementById('studentYear').textContent = std.year;
+    if (std.term) document.getElementById('studentTerm').textContent = std.term;
+  }
+
+  initPortal();
+</script>
+</body>
+</html>

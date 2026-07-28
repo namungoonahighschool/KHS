@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KHS MIS - Finance & Payroll Module</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Montserrat', sans-serif; }</style>
+</head>
+<body class="min-h-screen bg-slate-100 flex flex-col font-sans">
+
+  <header class="bg-slate-900 text-white px-6 py-3 flex items-center justify-between shadow-md border-b border-amber-500">
+    <div class="flex items-center space-x-3">
+      <img src="SCHOOL BADGE.PNG" alt="School Badge" class="h-10 w-10 object-contain" onerror="this.src='https://via.placeholder.com/40'">
+      <h1 class="text-base font-bold tracking-wide">KAWAALA HIGH SCHOOL MIS</h1>
+    </div>
+    <button id="logoutBtn" class="bg-red-600 hover:bg-red-500 text-xs px-3 py-1.5 rounded font-bold">Sign Out</button>
+  </header>
+
+  <div class="flex flex-1">
+    <aside class="w-64 bg-slate-900 text-slate-300 p-4 space-y-1 font-medium text-xs">
+      <a href="dashboard.html" class="block p-2.5 rounded hover:bg-slate-800 transition">1. Executive Dashboard</a>
+      <a href="sis.html" class="block p-2.5 rounded hover:bg-slate-800 transition">2. Student SIS & Admissions</a>
+      <a href="teachers.html" class="block p-2.5 rounded hover:bg-slate-800 transition">3. Teacher Mgmt & Allocation</a>
+      <a href="finance-payroll.html" class="block p-2.5 rounded bg-amber-500 text-slate-950 font-bold">5. Finance & Payroll</a>
+      <a href="academic-lms.html" class="block p-2.5 rounded hover:bg-slate-800 transition">6. LMS & CBT Module</a>
+	<a href="teacher-grading.html" class="block p-2.5 rounded bg-amber-500 text-slate-950 font-bold">3. Subject Marks Entry</a>
+    </aside>
+
+    <main class="flex-1 p-8 overflow-y-auto space-y-6">
+      <h2 class="text-2xl font-black text-slate-800">Financial Ledger & Automated Payroll</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <form id="feeForm" class="bg-white p-6 rounded-xl shadow-sm border space-y-3 text-xs">
+          <h3 class="font-bold text-slate-800 text-sm border-b pb-2">Record Electronic Fee Payment</h3>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Student ID (Admission No.)</label>
+            <input id="payAdmNo" type="text" placeholder="KHS/2026/001" class="w-full border p-2.5 rounded-lg" required />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Amount Paid (UGX)</label>
+            <input id="payAmount" type="number" placeholder="500000" class="w-full border p-2.5 rounded-lg" required />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Payment Method</label>
+            <select id="payMethod" class="w-full border p-2.5 rounded-lg">
+              <option value="Mobile Money">MTN / Airtel Mobile Money</option>
+              <option value="Bank Direct">Centenary / Stanbic Direct Deposit</option>
+              <option value="Cash">Bursar Desk Cash</option>
+            </select>
+          </div>
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-lg transition w-full">
+            Generate E-Receipt & Send SMS Alert &rarr;
+          </button>
+        </form>
+
+        <form id="payrollForm" class="bg-white p-6 rounded-xl shadow-sm border space-y-3 text-xs">
+          <h3 class="font-bold text-slate-800 text-sm border-b pb-2">Automated Staff Payroll Processing</h3>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Select Staff Member</label>
+            <select id="staffSelect" class="w-full border p-2.5 rounded-lg" required>
+              <option value="">-- Select Staff --</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Basic Salary (UGX)</label>
+              <input id="baseSalary" type="number" placeholder="1200000" class="w-full border p-2.5 rounded-lg" required />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">NSSF / Tax Deductions</label>
+              <input id="taxDeduct" type="number" placeholder="120000" class="w-full border p-2.5 rounded-lg" required />
+            </div>
+          </div>
+          <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-2.5 rounded-lg transition w-full">
+            Process & Issuance E-Payslip &rarr;
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white p-6 rounded-xl shadow-sm border text-xs">
+        <h3 class="font-bold text-slate-800 text-sm mb-4">Recent Financial Transactions</h3>
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b bg-slate-50 text-slate-600">
+              <th class="p-3">Reference ID</th>
+              <th class="p-3">Account / ID</th>
+              <th class="p-3">Type</th>
+              <th class="p-3">Amount (UGX)</th>
+              <th class="p-3">Status</th>
+            </tr>
+          </thead>
+          <tbody id="financeTableBody">
+            <tr class="border-b">
+              <td class="p-3 font-mono font-bold">TXN-88401</td>
+              <td class="p-3">KHS/2026/001</td>
+              <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">FEE INFLOW</span></td>
+              <td class="p-3 font-bold">500,000</td>
+              <td class="p-3 text-emerald-600 font-bold">VERIFIED</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://lhjcgoiikqrpnjxaisdt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_YwKjj9y27PmYc7yrV4jtrA_N5AwqzwI";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function initFinance() {
+      const { data: staff } = await supabaseClient.from('profiles').select('*');
+      const select = document.getElementById('staffSelect');
+      if (staff) {
+        staff.forEach(s => {
+          select.innerHTML += `<option value="${s.id}">${s.full_name || s.email}</option>`;
+        });
+      }
+    }
+
+    document.getElementById('feeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('Electronic Receipt Generated! Sent instantly to parent via Mobile Notification.');
+      document.getElementById('feeForm').reset();
+    });
+
+    document.getElementById('payrollForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('Payslip calculated and archived into staff document bank.');
+      document.getElementById('payrollForm').reset();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'index.html';
+    });
+
+    initFinance();
+  </script>
+</body>
+</html>

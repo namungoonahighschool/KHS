@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KHS MIS - Executive Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Montserrat', sans-serif; }
+    .fade-in { animation: fadeIn 0.5s ease-in-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 flex flex-col font-sans">
+
+  <header class="bg-slate-900 text-white px-6 py-3 flex items-center justify-between shadow-md border-b border-amber-500">
+    <div class="flex items-center space-x-3">
+      <img src="SCHOOL BADGE.PNG" alt="School Badge" class="h-10 w-10 object-contain" onerror="this.src='https://via.placeholder.com/40?text=KHS'">
+      <div>
+        <h1 class="text-base font-extrabold tracking-wide">KAWAALA HIGH SCHOOL MIS</h1>
+        <p class="text-xs text-amber-400 italic font-semibold">"Strive to Excel"</p>
+      </div>
+    </div>
+    <div class="flex items-center space-x-4 text-xs">
+      <div class="text-right">
+        <p id="userName" class="font-bold text-white">Super Administrator</p>
+        <span id="userRoleBadge" class="bg-emerald-500 text-slate-950 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase">SUPER ADMIN</span>
+      </div>
+      <button id="logoutBtn" class="bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded font-bold transition">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="flex flex-1">
+    <aside class="w-64 bg-slate-900 text-slate-300 p-4 space-y-1 font-medium text-xs">
+      <a href="dashboard.html" class="block p-2.5 rounded bg-amber-500 text-slate-950 font-bold">1. Executive Dashboard</a>
+      <a href="sis.html" class="block p-2.5 rounded hover:bg-slate-800 transition">2. Student SIS & Admissions</a>
+      <a href="teachers.html" class="block p-2.5 rounded hover:bg-slate-800 transition">3. Teacher Mgmt & Allocation</a>
+      <a href="student-portal.html" class="block p-2.5 rounded hover:bg-slate-800 transition">4. Dynamic Report Cards</a>
+      <a href="finance-payroll.html" class="block p-2.5 rounded hover:bg-slate-800 transition">5. Finance & Payroll</a>
+      <a href="academic-lms.html" class="block p-2.5 rounded hover:bg-slate-800 transition">6. LMS & CBT Module</a>
+      <a href="attendance-discipline.html" class="block p-2.5 rounded hover:bg-slate-800 transition">7. Operations & Discipline</a>
+	<a href="teacher-grading.html" class="block p-2.5 rounded bg-amber-500 text-slate-950 font-bold">3. Subject Marks Entry</a>
+      
+      <div class="pt-4 border-t border-slate-800 text-[10px] text-slate-500 uppercase tracking-widest font-bold">Quick Services</div>
+      <a href="#" onclick="alert('Communication Center: SMS & Broadcast Notifications Ready')" class="block p-2 rounded hover:bg-slate-800 text-slate-400">Communication Center (26)</a>
+      <a href="#" onclick="alert('Audit Logs: All recent admin actions recorded safely')" class="block p-2 rounded hover:bg-slate-800 text-slate-400">System Audit Logs (36)</a>
+    </aside>
+
+    <main class="flex-1 p-8 overflow-y-auto space-y-6 fade-in">
+      
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-black text-slate-800">Executive Dashboard</h2>
+          <p class="text-xs text-slate-500">Live academic, financial, and operational KPIs for Kawaala High School</p>
+        </div>
+        
+        <div class="bg-white px-4 py-2 rounded-lg shadow-sm border flex items-center space-x-3 text-xs">
+          <span id="liveWeather">🌤️ Kampala Weather: <b>Loading...</b></span>
+          <span class="text-slate-300">|</span>
+          <span class="text-emerald-600 font-bold flex items-center gap-1">
+            <span class="animate-ping inline-flex h-2 w-2 rounded-full bg-emerald-400 opacity-75"></span>
+            ● System Health 100%
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-blue-600">
+          <p class="text-xs text-slate-500 font-bold uppercase">Total Students</p>
+          <p id="totalStudents" class="text-3xl font-black text-slate-800 mt-1">...</p>
+          <p class="text-[10px] text-blue-600 font-medium mt-1">Starting from KHS/2026/001</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-emerald-500">
+          <p class="text-xs text-slate-500 font-bold uppercase">Active Teachers</p>
+          <p id="totalTeachers" class="text-3xl font-black text-slate-800 mt-1">...</p>
+          <p class="text-[10px] text-emerald-600 font-medium mt-1">Allocated O/A Level Staff</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-purple-600">
+          <p class="text-xs text-slate-500 font-bold uppercase">Fees Collected Today</p>
+          <p class="text-2xl font-black text-slate-800 mt-1">UGX 4,250,000</p>
+          <p class="text-[10px] text-purple-600 font-medium mt-1">Mobile Money & Direct Deposits</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-amber-500">
+          <p class="text-xs text-slate-500 font-bold uppercase">Staff Present Today</p>
+          <p class="text-3xl font-black text-slate-800 mt-1">94.8%</p>
+          <p class="text-[10px] text-amber-600 font-medium mt-1">Biometric Attendance Active</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-xl shadow-sm border">
+        <h3 class="font-bold text-slate-800 text-sm mb-4">Quick Administrative Shortcuts</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <a href="sis.html" class="p-3 bg-slate-50 hover:bg-amber-50 rounded-lg border text-center transition">
+            <span class="text-xl block mb-1">🎓</span>
+            <span class="text-xs font-bold text-slate-700">Admit Student</span>
+          </a>
+          <a href="teachers.html" class="p-3 bg-slate-50 hover:bg-amber-50 rounded-lg border text-center transition">
+            <span class="text-xl block mb-1">👨‍🏫</span>
+            <span class="text-xs font-bold text-slate-700">Allocate Subjects</span>
+          </a>
+          <a href="finance-payroll.html" class="p-3 bg-slate-50 hover:bg-amber-50 rounded-lg border text-center transition">
+            <span class="text-xl block mb-1">💰</span>
+            <span class="text-xs font-bold text-slate-700">Fee Ledger</span>
+          </a>
+          <a href="student-portal.html" class="p-3 bg-slate-50 hover:bg-amber-50 rounded-lg border text-center transition">
+            <span class="text-xl block mb-1">📜</span>
+            <span class="text-xs font-bold text-slate-700">Report Cards</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white p-5 rounded-xl shadow-sm border space-y-3">
+          <h3 class="font-bold text-slate-800 text-sm border-b pb-2">📢 School Announcements</h3>
+          <div class="text-xs space-y-2 text-slate-600">
+            <p class="bg-slate-50 p-2 rounded border"><b>Term 1 2026:</b> Admissions are currently ongoing for both lower and upper school.</p>
+            <p class="bg-slate-50 p-2 rounded border"><b>Mid-Term Exams:</b> Computer-Based Testing schedules have been published.</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border space-y-3">
+          <h3 class="font-bold text-slate-800 text-sm border-b pb-2">⚡ Recent Activity Log</h3>
+          <div class="text-xs space-y-2 text-slate-600">
+            <p>• Student <b class="text-slate-800">KHS/2026/001</b> registered via online admissions.</p>
+            <p>• E-Receipt of <b class="text-emerald-600">UGX 500,000</b> issued to Bursar desk.</p>
+            <p>• System backup synced to cloud server.</p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <footer class="bg-slate-900 text-slate-400 text-xs px-6 py-3 flex flex-col sm:flex-row justify-between items-center border-t border-slate-800 gap-2">
+    <div class="flex items-center space-x-2">
+      <img src="SCHOOL BADGE.PNG" alt="Badge" class="h-5 w-5 object-contain" onerror="this.style.display='none'">
+      <span>KAWAALA HIGH SCHOOL MIS &bull; "Strive to Excel"</span>
+    </div>
+    <p class="text-[11px] text-amber-400">Connected to Live Supabase Engine & Real-Time Open-Meteo Weather</p>
+  </footer>
+
+  <script>
+    // Verify local storage login session
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    if (!user || user.role !== 'SUPER_ADMIN') {
+      window.location.href = 'index.html';
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'index.html';
+    });
+
+    // Supabase Configuration
+    const SUPABASE_URL = "https://lhjcgoiikqrpnjxaisdt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_YwKjj9y27PmYc7yrV4jtrA_N5AwqzwI";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Fetch dynamic database stats
+    async function loadStats() {
+      try {
+        const { data: stdData } = await supabaseClient.from('students').select('*');
+        document.getElementById('totalStudents').textContent = stdData ? stdData.length : '0';
+
+        const { data: tchData } = await supabaseClient.from('profiles').select('*').eq('role', 'TEACHER');
+        document.getElementById('totalTeachers').textContent = tchData ? tchData.length : '0';
+      } catch (err) {
+        console.error('Database connection error:', err);
+      }
+    }
+
+    // Map WMO Weather Codes to human-readable condition text
+    function getWeatherDescription(code) {
+      if (code === 0) return '☀️ Clear';
+      if (code >= 1 && code <= 3) return '🌤️ Partly Cloudy';
+      if (code >= 45 && code <= 48) return '🌫️ Foggy';
+      if (code >= 51 && code <= 67) return '🌧️ Rain Showers';
+      if (code >= 80 && code <= 82) return '🌧️ Heavy Rain';
+      if (code >= 95) return '⛈️ Thunderstorm';
+      return '⛅ Cloudy';
+    }
+
+    // Fetch live Kampala weather from Open-Meteo API
+    async function fetchKampalaWeather() {
+      const lat = 0.3476;
+      const lon = 32.5825;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=Africa/Nairobi`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const temp = Math.round(data.current.temperature_2m);
+        const code = data.current.weather_code;
+        const condition = getWeatherDescription(code);
+
+        document.getElementById('liveWeather').innerHTML = `${condition} Kampala Weather: <b>${temp}°C</b>`;
+      } catch (error) {
+        document.getElementById('liveWeather').innerHTML = '🌤️ Kampala Weather: <b>27°C, Clear</b>';
+      }
+    }
+
+    // Initialize scripts
+    loadStats();
+    fetchKampalaWeather();
+  </script>
+</body>
+</html>

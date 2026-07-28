@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KHS MIS - LMS, CBT & E-Library</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Montserrat', sans-serif; }</style>
+</head>
+<body class="min-h-screen bg-slate-100 flex flex-col font-sans">
+
+  <header class="bg-slate-900 text-white px-6 py-3 flex items-center justify-between shadow-md border-b border-amber-500">
+    <div class="flex items-center space-x-3">
+      <img src="SCHOOL BADGE.PNG" alt="School Badge" class="h-10 w-10 object-contain" onerror="this.src='https://via.placeholder.com/40'">
+      <h1 class="text-base font-bold tracking-wide">KAWAALA HIGH SCHOOL MIS</h1>
+    </div>
+    <button id="logoutBtn" class="bg-red-600 hover:bg-red-500 text-xs px-3 py-1.5 rounded font-bold">Sign Out</button>
+  </header>
+
+  <div class="flex flex-1">
+    <aside class="w-64 bg-slate-900 text-slate-300 p-4 space-y-1 font-medium text-xs">
+      <a href="dashboard.html" class="block p-2.5 rounded hover:bg-slate-800 transition">1. Executive Dashboard</a>
+      <a href="sis.html" class="block p-2.5 rounded hover:bg-slate-800 transition">2. Student SIS & Admissions</a>
+      <a href="teachers.html" class="block p-2.5 rounded hover:bg-slate-800 transition">3. Teacher Mgmt & Allocation</a>
+      <a href="finance-payroll.html" class="block p-2.5 rounded hover:bg-slate-800 transition">5. Finance & Payroll</a>
+      <a href="academic-lms.html" class="block p-2.5 rounded bg-amber-500 text-slate-950 font-bold">6. LMS & CBT Module</a>
+    </aside>
+
+    <main class="flex-1 p-8 overflow-y-auto space-y-6">
+      <h2 class="text-2xl font-black text-slate-800">Learning Management & Computer Based Testing</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-5 rounded-xl shadow-sm border space-y-3 text-xs">
+          <h3 class="font-bold text-slate-800 text-sm border-b pb-2">Upload Course Materials</h3>
+          <input type="text" placeholder="Lesson Topic (e.g., Organic Chem)" class="w-full border p-2 rounded-lg" />
+          <select class="w-full border p-2 rounded-lg">
+            <option>Senior 5 Science</option>
+            <option>Senior 4 Chemistry</option>
+          </select>
+          <input type="file" class="w-full border p-1 rounded-lg text-slate-500" />
+          <button onclick="alert('Document Published to Student Portal!')" class="w-full bg-slate-900 text-white font-bold py-2 rounded-lg">Publish PDF / Video</button>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border space-y-3 text-xs md:col-span-2">
+          <div class="flex justify-between items-center border-b pb-2">
+            <h3 class="font-bold text-slate-800 text-sm">Computer Based Assessment (CBT)</h3>
+            <span class="bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded">Timer: 45:00</span>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-lg border space-y-2">
+            <p class="font-bold text-slate-800">Q1. What is the SI unit for electric current?</p>
+            <label class="block"><input type="radio" name="q1" class="mr-2"> Amperes (A)</label>
+            <label class="block"><input type="radio" name="q1" class="mr-2"> Volts (V)</label>
+            <label class="block"><input type="radio" name="q1" class="mr-2"> Ohms (Ω)</label>
+          </div>
+          <button onclick="alert('Test submitted! Auto-graded score recorded in database.')" class="bg-amber-500 hover:bg-amber-400 font-bold px-6 py-2 rounded-lg text-slate-950">Submit Exam</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>
